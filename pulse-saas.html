@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="«Пульс» — продуктовая аналитика, которая говорит по-человечески. Воронки, когорты, AI-инсайты и алерты в одном окне.">
+<title>Пульс — аналитика, которая говорит по-человечески</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%238B5CFF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08080D;
+  --panel:#101017;
+  --glass:rgba(255,255,255,.035);
+  --line:rgba(255,255,255,.09);
+  --ink:#ECECF4;
+  --muted:#9A9AAB;
+  --vio:#8B5CFF;
+  --cy:#3EE6C4;
+  --grad:linear-gradient(92deg,#8B5CFF 0%,#3EE6C4 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Manrope',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.6;overflow-x:hidden;
+}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+section{padding:clamp(64px,9vw,110px) 0}
+a{color:inherit}
+
+/* glow bg */
+.glow{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.glow::before,.glow::after{content:"";position:absolute;border-radius:50%;filter:blur(120px);opacity:.22}
+.glow::before{width:520px;height:520px;background:var(--vio);top:-160px;left:-120px}
+.glow::after{width:460px;height:460px;background:var(--cy);top:30vh;right:-180px}
+
+/* header */
+header{
+  position:sticky;top:0;z-index:60;
+  background:rgba(8,8,13,.78);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.15rem;letter-spacing:.02em}
+.pulse-dot{position:relative;width:14px;height:14px}
+.pulse-dot::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--grad);animation:ping 2.2s ease-out infinite}
+.pulse-dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink)}
+@keyframes ping{0%{transform:scale(1);opacity:.8}80%,100%{transform:scale(2.4);opacity:0}}
+.menu{display:flex;gap:clamp(14px,2.6vw,34px);flex-wrap:wrap}
+.menu a{text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:600;transition:color .25s}
+.menu a:hover{color:var(--ink)}
+.nav-cta{display:flex;gap:10px;align-items:center}
+.btn{
+  display:inline-block;text-decoration:none;font-weight:700;font-size:15px;
+  padding:12px 22px;border-radius:12px;border:1px solid var(--line);
+  background:var(--glass);color:var(--ink);transition:.25s;cursor:pointer;
+}
+.btn:hover{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07)}
+.btn.grad{
+  background:var(--grad);color:#0A0A12;border:none;font-weight:800;
+  box-shadow:0 8px 30px rgba(139,92,255,.35);
+}
+.btn.grad:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(139,92,255,.5)}
+.btn.lg{padding:16px 30px;font-size:16px;border-radius:14px}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:42px;height:42px;color:var(--ink);font-size:18px;cursor:pointer}
+
+/* hero */
+.hero{text-align:center;padding-top:clamp(60px,10vw,120px)}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--line);border-radius:100px;padding:8px 18px;
+  color:var(--muted);font-size:13px;background:var(--glass);
+}
+.badge b{color:var(--cy);font-weight:600}
+.hero h1{
+  margin:28px auto 0;max-width:20ch;
+  font-size:clamp(2.3rem,6.4vw,4.6rem);font-weight:800;line-height:1.07;letter-spacing:-.02em;
+}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{margin:26px auto 0;max-width:52ch;color:var(--muted);font-size:clamp(1rem,1.5vw,1.18rem)}
+.hero-cta{margin-top:38px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hero .note{margin-top:22px;color:var(--muted);font-size:13px}
+
+/* dashboard mock */
+.mock-wrap{position:relative;margin-top:clamp(46px,7vw,80px)}
+.mock{
+  border:1px solid var(--line);border-radius:18px;background:var(--panel);
+  box-shadow:0 40px 120px rgba(0,0,0,.55),0 0 80px rgba(139,92,255,.12);
+  overflow:hidden;
+}
+.mock-bar{display:flex;gap:8px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.mock-bar i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.14)}
+.mock-bar i:nth-child(1){background:#FF5F57}.mock-bar i:nth-child(2){background:#FEBC2E}.mock-bar i:nth-child(3){background:#28C840}
+.mock-bar .url{margin-left:12px;font-size:12px;color:var(--muted)}
+.mock-body{display:grid;grid-template-columns:1.5fr 1fr;gap:0}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.kpi{background:var(--panel);padding:18px 20px}
+.kpi .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-size:1.45rem;font-weight:800;margin-top:6px}
+.kpi .d{font-size:12px;color:var(--cy);margin-top:2px}
+.kpi .d.down{color:#FF7A7A}
+.chart{padding:22px;border-right:1px solid var(--line)}
+.chart h4{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em;margin-bottom:16px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px}
+.bars i{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--vio),rgba(139,92,255,.25));min-height:8%}
+.bars i.hot{background:linear-gradient(180deg,var(--cy),rgba(62,230,196,.25))}
+.bars-lbl{display:flex;gap:8px;margin-top:10px}
+.bars-lbl span{flex:1;text-align:center;font-size:10px;color:var(--muted)}
+.ai-card{padding:22px;display:flex;flex-direction:column;gap:14px}
+.ai-card .t{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.ai-card .t svg{width:18px;height:18px}
+.ai-bubble{
+  border:1px solid rgba(139,92,255,.4);border-radius:12px;padding:16px;
+  background:rgba(139,92,255,.08);font-size:14.5px;line-height:1.55;
+}
+.ai-bubble b{color:var(--cy)}
+.spark{margin-top:auto}
+.spark svg{display:block;width:100%;height:64px}
+
+/* logos */
+.logos{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 0}
+.logos .in{display:flex;gap:clamp(24px,5vw,64px);justify-content:center;flex-wrap:wrap;align-items:center;color:var(--muted)}
+.logos .in span{font-family:'JetBrains Mono',monospace;font-size:14px;letter-spacing:.14em;opacity:.75;transition:opacity .25s}
+.logos .in span:hover{opacity:1}
+
+/* features bento */
+.sec-label{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.sec-title{text-align:center;font-size:clamp(1.8rem,4.4vw,3rem);font-weight:800;letter-spacing:-.01em;margin:16px auto 0;max-width:22ch}
+.sec-sub{text-align:center;color:var(--muted);max-width:52ch;margin:18px auto 0}
+.bento{
+  margin-top:clamp(40px,6vw,64px);
+  display:grid;grid-template-columns:repeat(6,1fr);gap:16px;
+}
+.b{
+  border:1px solid var(--line);border-radius:16px;background:var(--glass);
+  padding:24px;transition:border-color .3s,transform .3s,background .3s;
+}
+.b:hover{border-color:rgba(255,255,255,.22);transform:translateY(-4px);background:rgba(255,255,255,.05)}
+.b .ic{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;
+  background:rgba(139,92,255,.14);border:1px solid rgba(139,92,255,.3);
+}
+.b .ic svg{width:22px;height:22px}
+.b h3{font-size:1.06rem;font-weight:800;margin-bottom:8px}
+.b p{color:var(--muted);font-size:.94rem}
+.b.w3{grid-column:span 3}.b.w2{grid-column:span 2}
+.b.featured{
+  grid-column:span 6;
+  display:grid;grid-template-columns:1.1fr .9fr;gap:26px;align-items:center;
+  background:linear-gradient(135deg,rgba(139,92,255,.12),rgba(62,230,196,.07));
+  border-color:rgba(139,92,255,.35);
+}
+.b.featured h3{font-size:1.5rem}
+.b.featured p{font-size:1rem;color:var(--ink);opacity:.85}
+
+/* stats */
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+  border:1px solid var(--line);border-radius:20px;padding:clamp(26px,4vw,44px);
+  background:var(--glass);
+}
+.st{text-align:center}
+.st .v{font-size:clamp(1.9rem,4vw,3rem);font-weight:800;letter-spacing:-.02em}
+.st .v .u{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.st .k{margin-top:8px;color:var(--muted);font-size:13.5px}
+
+/* pricing */
+.price-grid{margin-top:clamp(40px,6vw,64px);display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+.pc{
+  border:1px solid var(--line);border-radius:18px;background:var(--glass);
+  padding:clamp(24px,3vw,34px);display:flex;flex-direction:column;transition:transform .3s,border-color .3s;
+}
+.pc:hover{transform:translateY(-4px)}
+.pc.hot{
+  border:1px solid transparent;
+  background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--grad) border-box;
+  box-shadow:0 20px 70px rgba(139,92,255,.25);
+}
+.pc .nm{font-weight:800;font-size:1.05rem}
+.pc .tagline{color:var(--muted);font-size:13.5px;margin-top:4px}
+.pc .pr{margin:20px 0 4px;font-size:2.2rem;font-weight:800}
+.pc .pr small{font-size:.9rem;color:var(--muted);font-weight:600}
+.pc ul{list-style:none;margin:18px 0 26px;display:flex;flex-direction:column;gap:10px}
+.pc li{display:flex;gap:10px;color:var(--muted);font-size:14.5px;align-items:flex-start}
+.pc li::before{content:"✓";color:var(--cy);font-weight:800}
+.pc .btn{margin-top:auto;text-align:center}
+.pc .pop{
+  align-self:flex-start;background:var(--grad);color:#0A0A12;font-size:11px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;border-radius:100px;padding:6px 14px;margin-bottom:14px;
+}
+
+/* cta band */
+.cta-band{
+  border:1px solid transparent;border-radius:24px;
+  background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--grad) border-box;
+  text-align:center;padding:clamp(40px,6vw,72px);
+  box-shadow:0 30px 100px rgba(139,92,255,.18);
+}
+.cta-band h2{font-size:clamp(1.7rem,4vw,2.7rem);font-weight:800;letter-spacing:-.01em}
+.cta-band p{color:var(--muted);margin:16px auto 30px;max-width:46ch}
+
+footer{border-top:1px solid var(--line);padding:36px 0 46px;color:var(--muted);font-size:13.5px}
+.foot{display:flex;justify-content:space-between;gap:14px 30px;flex-wrap:wrap;align-items:center}
+.foot a{color:var(--muted);text-decoration:none}
+.foot a:hover{color:var(--ink)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.6,.2,1)}
+.rv.on{opacity:1;transform:none}
+
+/* mobile menu */
+.mnav{
+  display:none;flex-direction:column;gap:6px;padding:12px 0 20px;border-top:1px solid var(--line);
+}
+.mnav a{text-decoration:none;color:var(--muted);font-weight:600;padding:10px 4px}
+.mnav.open{display:flex}
+
+@media(max-width:920px){
+  .menu,.nav-cta .btn:not(.grad){display:none}
+  .burger{display:grid;place-items:center}
+  .mock-body{grid-template-columns:1fr}
+  .chart{border-right:none;border-bottom:1px solid var(--line)}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpi:nth-child(2){border-right:1px solid var(--line)}
+  .b.featured{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .b.w3,.b.w2{grid-column:span 6}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .price-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .pulse-dot::before{animation:none}
+  .rv{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap">
+    <div class="nav">
+      <a class="logo" href="#"><span class="pulse-dot" aria-hidden="true"></span>Пульс</a>
+      <nav class="menu">
+        <a href="#features">Возможности</a>
+        <a href="#stats">Цифры</a>
+        <a href="#pricing">Тарифы</a>
+        <a href="#cta">Контакты</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn" href="#" onclick="return false">Войти</a>
+        <a class="btn grad" href="#cta">Начать бесплатно</a>
+        <button class="burger" aria-label="Меню" onclick="document.querySelector('.mnav').classList.toggle('open')">☰</button>
+      </div>
+    </div>
+    <nav class="mnav">
+      <a href="#features">Возможности</a>
+      <a href="#stats">Цифры</a>
+      <a href="#pricing">Тарифы</a>
+      <a href="#" onclick="return false">Войти</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="badge mono rv">● Пульс <b>v3.0</b> · AI-инсайты уже в проде</span>
+    <h1 class="rv">Аналитика, которая наконец-то <span class="grad-text">говорит по-человечески</span></h1>
+    <p class="sub rv">«Пульс» собирает события из вашего продукта, сам находит аномалии
+    и объясняет простым языком, что происходит с метриками. Без SQL, без недельного онбординга, без магии — только данные.</p>
+    <div class="hero-cta rv">
+      <a class="btn grad lg" href="#cta">Начать бесплатно</a>
+      <a class="btn lg" href="#features">Смотреть возможности</a>
+    </div>
+    <p class="note mono rv">14 дней бесплатно · без банковской карты · от 0 ₽ после триала</p>
+
+    <div class="mock-wrap rv">
+      <div class="mock" role="img" aria-label="Интерфейс дашборда Пульс">
+        <div class="mock-bar">
+          <i></i><i></i><i></i>
+          <span class="url mono">app.pulse-analytics.io/overview</span>
+        </div>
+        <div class="mock-body">
+          <div class="kpis">
+            <div class="kpi"><div class="k">MAU</div><div class="v">48 210</div><div class="d">+12,4% за месяц</div></div>
+            <div class="kpi"><div class="k">Retention, 30 дн.</div><div class="v">38%</div><div class="d">+6,1 п.п.</div></div>
+            <div class="kpi"><div class="k">Выручка</div><div class="v">4,8 млн ₽</div><div class="d">+23% MoM</div></div>
+            <div class="kpi"><div class="k">Конверсия в оплату</div><div class="v">5,7%</div><div class="d down">−0,3 п.п.</div></div>
+          </div>
+          <div class="chart">
+            <h4>Активность · 12 недель</h4>
+            <div class="bars">
+              <i style="height:34%"></i><i style="height:42%"></i><i style="height:38%"></i><i style="height:50%"></i>
+              <i style="height:46%"></i><i style="height:58%"></i><i style="height:52%"></i><i style="height:64%"></i>
+              <i style="height:70%"></i><i style="height:62%"></i><i class="hot" style="height:86%"></i><i class="hot" style="height:96%"></i>
+            </div>
+            <div class="bars-lbl">
+              <span>н1</span><span>н2</span><span>н3</span><span>н4</span><span>н5</span><span>н6</span>
+              <span>н7</span><span>н8</span><span>н9</span><span>н10</span><span>н11</span><span>н12</span>
+            </div>
+          </div>
+          <div class="ai-card">
+            <div class="t">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#3EE6C4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>
+              </svg>
+              AI-инсайт · обновлён 4 минуты назад
+            </div>
+            <div class="ai-bubble">
+              Конверсия в оплату <b>выросла на 18%</b> в сегменте мобильных пользователей
+              после релиза 2.11. Рекомендуем усилить push-кампанию на этот сегмент —
+              прогнозная выручка <b>+340 тыс ₽/мес</b>.
+            </div>
+            <div class="spark">
+              <svg viewBox="0 0 300 64" preserveAspectRatio="none">
+                <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#8B5CFF"/><stop offset="1" stop-color="#3EE6C4"/>
+                </linearGradient></defs>
+                <polyline points="0,50 25,46 50,48 75,40 100,42 125,34 150,36 175,28 200,30 225,22 250,16 275,18 300,8"
+                  fill="none" stroke="url(#lg)" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="logos">
+  <div class="wrap in">
+    <span>КАССА № 1</span><span>DELIVERY.RU</span><span>СТРОЙТРЕСТ</span><span>КУБ</span><span>NORDFLOW</span><span>ЛОГОС</span>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-label rv">Возможности</div>
+    <h2 class="sec-title rv">Всё, что нужно знать о продукте, — в одном окне</h2>
+    <p class="sec-sub rv">Никаких 40 вкладок и экспортов в Excel ради одного графика. Мы собрали daily-аналитику так, как ей хочется пользоваться.</p>
+    <div class="bento">
+      <div class="b w3 rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3EE6C4" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z"/></svg></div>
+        <h3>AI-инсайты на естественном языке</h3>
+        <p>Каждое утро «Пульс» присылает короткую сводку: что изменилось, почему и что с этим делать. Причины падения метрик — в двух предложениях, а не в десяти дашбордах.</p>
+      </div>
+      <div class="b w3 rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8B5CFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M4 12h6M10 5v7M14 12v7M10 12l4-7M14 12l-4 7"/></svg></div>
+        <h3>Воронки без SQL</h3>
+        <p>Собирайте шаги мышкой: от установки до повторной оплаты. Любая воронка пересчитывается на исторических данных за секунды — ретроспективно, без ожидания накопления событий.</p>
+      </div>
+      <div class="b w2 rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3EE6C4" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></div>
+        <h3>Когорты и retention</h3>
+        <p>Треугольные когорты по любому событию: первый запуск, первая оплата, прохождение онбординга.</p>
+      </div>
+      <div class="b w2 rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8B5CFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16l-4-4 4-4"/><path d="M16 8l4 4-4 4"/><path d="M12 4v4M12 16v4"/></svg></div>
+        <h3>A/B-тесты из коробки</h3>
+        <p>Запускайте эксперименты без разработчиков и считайте значимость автоматически.</p>
+      </div>
+      <div class="b w2 rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3EE6C4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 10-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 004 0"/></svg></div>
+        <h3>Алерты в Telegram и Slack</h3>
+        <p>Падение конверсии, аномальный трафик, битый трекинг — уведомление приходит за минуты, а не на планёрке через неделю.</p>
+      </div>
+      <div class="b w3 rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#8B5CFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 21h16"/></svg></div>
+        <h3>Импорт из любых источников</h3>
+        <p>SDK для iOS, Android и Web, коннекторы к PostgreSQL, BigQuery, Amplitude и GA4. Исторические данные поднимаются за один вечер — переезд безболезненный.</p>
+      </div>
+      <div class="b w3 rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#3EE6C4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>Экспорт в BI и хранилище</h3>
+        <p>Сырые события и витрины уезжают в ваш DWH по расписанию. Данные всегда ваши — блокировать их мы не умеем, даже если очень захотим.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stats" style="padding-top:0">
+  <div class="wrap">
+    <div class="stats rv">
+      <div class="st"><div class="v"><span class="cnt u" data-target="12400" data-suffix="+">0</span></div><div class="k">команд на платформе</div></div>
+      <div class="st"><div class="v"><span class="cnt u" data-target="4.9" data-decimals="1">0</span></div><div class="k">средняя оценка в отзывах</div></div>
+      <div class="st"><div class="v"><span class="cnt u" data-target="38" data-suffix="%">0</span></div><div class="k">средний рост retention за квартал</div></div>
+      <div class="st"><div class="v"><span class="cnt u" data-target="99.98" data-decimals="2" data-suffix="%">0</span></div><div class="k">аптайм за последние 12 месяцев</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-label rv">Тарифы</div>
+    <h2 class="sec-title rv">Честные цены без звёздочек</h2>
+    <p class="sec-sub rv">Платите за события, а не за место в команде. Все тарифы включают неограниченное число пользователей.</p>
+    <div class="price-grid">
+      <div class="pc rv">
+        <div class="nm">Старт</div>
+        <div class="tagline">Для пет-проектов и первых гипотез</div>
+        <div class="pr">0 ₽ <small>/ навсегда</small></div>
+        <ul>
+          <li>До 50 000 событий в месяц</li>
+          <li>3 проекта</li>
+          <li>Воронки и когорты</li>
+          <li>Хранение данных — 6 месяцев</li>
+        </ul>
+        <a class="btn" href="#" onclick="return false">Создать аккаунт</a>
+      </div>
+      <div class="pc hot rv">
+        <span class="pop">Выбор команд</span>
+        <div class="nm">Про</div>
+        <div class="tagline">Для растущих продуктов</div>
+        <div class="pr">2 900 ₽ <small>/ мес</small></div>
+        <ul>
+          <li>Неограниченные события</li>
+          <li>AI-инсайты и алерты</li>
+          <li>A/B-тесты и экспорт в BI</li>
+          <li>Хранение — 3 года</li>
+          <li>Поддержка в чате за 15 минут</li>
+        </ul>
+        <a class="btn grad" href="#" onclick="return false">Попробовать 14 дней</a>
+      </div>
+      <div class="pc rv">
+        <div class="nm">Энтерпрайз</div>
+        <div class="tagline">Для крупных платформ и банков</div>
+        <div class="pr">По запросу</div>
+        <ul>
+          <li>SLA 99,99% и on-prem</li>
+          <li>SSO / SAML и роли</li>
+          <li>Аудит безопасности</li>
+          <li>Персональный аналитик</li>
+        </ul>
+        <a class="btn" href="#" onclick="return false">Связаться с нами</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cta" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-band rv">
+      <h2>Запустите «Пульс» за один вечер</h2>
+      <p>Подключите SDK, и уже завтра утром у вас будет первая сводка с инсайтами. Без интеграторов, без TDM, без боли.</p>
+      <a class="btn grad lg" href="#" onclick="return false">Начать бесплатно</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 «Пульс» · Демо-сайт для портфолио</span>
+    <span><a href="index.html">← Все стили</a></span>
+  </div>
+</footer>
+
+<script>
+// reveal on scroll
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target);} });
+},{threshold:.1});
+document.querySelectorAll('.rv').forEach((el,i)=>{
+  el.style.transitionDelay = (i%4)*70+'ms';
+  io.observe(el);
+});
+
+// animated counters
+function fmt(n,d){ return n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+const cio = new IntersectionObserver((es)=>{
+  es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el = e.target;
+    cio.unobserve(el);
+    const target = parseFloat(el.dataset.target);
+    const dec = parseInt(el.dataset.decimals||'0',10);
+    const suf = el.dataset.suffix||'';
+    const t0 = performance.now(), dur = 1600;
+    (function tick(t){
+      const p = Math.min((t-t0)/dur,1);
+      const eased = 1-Math.pow(1-p,3);
+      el.textContent = fmt(target*eased,dec)+suf;
+      if(p<1) requestAnimationFrame(tick);
+    })(t0);
+  });
+},{threshold:.4});
+document.querySelectorAll('.cnt').forEach(el=>cio.observe(el));
+</script>
+</body>
+</html>

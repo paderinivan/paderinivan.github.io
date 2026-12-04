@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Кофейня «Драма» — кофе без понтов. Свежая обжарка, крепкий эспрессо и место, где не душно.">
+<title>Кофейня «Драма» — кофе без понтов</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%23FFD23F' stroke='%23141414' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141414;
+  --paper:#FFF6E4;
+  --yellow:#FFD23F;
+  --pink:#FF9EC0;
+  --cyan:#8EE0FF;
+  --lime:#B7F08F;
+  --sh:6px 6px 0 var(--ink);
+  --sh-sm:4px 4px 0 var(--ink);
+  --bd:3px solid var(--ink);
+  --r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:'Manrope',system-ui,sans-serif;
+  overflow-x:hidden;line-height:1.55;
+}
+h1,h2,h3,.disp{font-family:'Unbounded','Manrope',sans-serif;text-transform:uppercase;line-height:1.1}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+section{padding:clamp(60px,9vw,110px) 0}
+
+/* header */
+header{
+  position:sticky;top:0;z-index:50;background:var(--paper);
+  border-bottom:var(--bd);
+}
+.nav{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 0;flex-wrap:wrap;
+}
+.logo{
+  font-family:'Unbounded';font-weight:900;font-size:1.25rem;letter-spacing:.02em;
+  background:var(--yellow);border:var(--bd);border-radius:12px;
+  padding:8px 16px;box-shadow:var(--sh-sm);text-decoration:none;color:var(--ink);
+  display:inline-block;
+}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{
+  text-decoration:none;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.05em;
+  padding:10px 16px;border-radius:12px;transition:.15s;color:var(--ink);
+}
+.links a:hover{background:var(--cyan);border:var(--bd);box-shadow:var(--sh-sm);padding:7px 13px}
+.btn{
+  display:inline-block;font-family:'Manrope';font-weight:800;font-size:15px;
+  text-transform:uppercase;letter-spacing:.06em;text-decoration:none;color:var(--ink);
+  padding:14px 26px;border:var(--bd);border-radius:12px;background:#fff;
+  box-shadow:var(--sh);cursor:pointer;transition:.15s;
+}
+.btn:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.btn.yellow{background:var(--yellow)}
+.btn.pink{background:var(--pink)}
+.btn.sm{padding:10px 18px;font-size:13px;box-shadow:var(--sh-sm)}
+.btn.sm:hover{box-shadow:2px 2px 0 var(--ink);transform:translate(2px,2px)}
+
+/* hero */
+.hero{padding:clamp(50px,8vw,90px) 0}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,60px);align-items:center}
+.kicker{
+  display:inline-block;background:var(--lime);border:var(--bd);border-radius:100px;
+  padding:8px 18px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em;
+  box-shadow:var(--sh-sm);margin-bottom:26px;transform:rotate(-2deg);
+}
+.hero h1{font-size:clamp(2.3rem,6vw,4.4rem);font-weight:900}
+.hero h1 .hl{
+  display:inline-block;background:var(--pink);border:var(--bd);border-radius:12px;
+  padding:2px 14px;box-shadow:var(--sh-sm);transform:rotate(1.5deg);margin-top:8px;
+}
+.hero .sub{margin:26px 0 34px;font-size:clamp(1.02rem,1.6vw,1.2rem);font-weight:500;max-width:48ch}
+.hero-cta{display:flex;gap:16px;flex-wrap:wrap}
+.hero-art{position:relative;min-height:380px}
+.stage{
+  position:relative;border:var(--bd);border-radius:20px;background:var(--cyan);
+  box-shadow:var(--sh);height:380px;overflow:visible;
+}
+.cup{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(62%,270px)}
+.sticker{
+  position:absolute;padding:10px 16px;border:var(--bd);border-radius:12px;background:#fff;
+  box-shadow:var(--sh-sm);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.05em;
+  white-space:nowrap;
+}
+.st1{top:-14px;left:-20px;background:var(--yellow);transform:rotate(-6deg)}
+.st2{right:-16px;top:34%;transform:rotate(4deg);background:var(--pink)}
+.st3{bottom:-14px;left:8%;transform:rotate(-3deg)}
+.deco{position:absolute;border-radius:50%;border:var(--bd)}
+.d1{width:74px;height:74px;background:var(--yellow);top:-30px;right:12%}
+.d2{width:38px;height:38px;background:var(--lime);bottom:26px;right:-14px}
+
+/* marquee */
+.marquee{
+  border-top:var(--bd);border-bottom:var(--bd);background:var(--yellow);
+  overflow:hidden;padding:16px 0;
+}
+.mq-track{display:flex;gap:0;width:max-content;animation:mq 26s linear infinite}
+.mq-track span{
+  font-family:'Unbounded';font-weight:700;font-size:1.05rem;text-transform:uppercase;
+  padding-right:36px;white-space:nowrap;
+}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* section heads */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:44px}
+.sec-head h2{font-size:clamp(1.9rem,4.6vw,3.2rem);font-weight:900}
+.sec-head .note{font-weight:700;font-size:15px;background:#fff;border:var(--bd);border-radius:12px;padding:10px 16px;box-shadow:var(--sh-sm);max-width:34ch}
+
+/* menu */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.card{
+  border:var(--bd);border-radius:16px;box-shadow:var(--sh);padding:26px;
+  display:flex;flex-direction:column;gap:10px;background:#fff;transition:.15s;position:relative;
+}
+.card:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.card .price{
+  font-family:'Unbounded';font-weight:900;font-size:1.6rem;
+  background:var(--paper);border:var(--bd);border-radius:10px;padding:8px 14px;align-self:flex-start;
+}
+.card h3{font-size:1.15rem;font-weight:700}
+.card p{font-weight:500;color:#3d3d3d}
+.card .tagchip{
+  position:absolute;top:-14px;right:18px;background:var(--ink);color:var(--paper);
+  font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.1em;
+  padding:6px 14px;border-radius:100px;border:var(--bd);
+}
+.c-yellow{background:var(--yellow)} .c-pink{background:var(--pink)}
+.c-cyan{background:var(--cyan)} .c-lime{background:var(--lime)}
+
+/* why */
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.why{
+  border:var(--bd);border-radius:16px;box-shadow:var(--sh);padding:28px;background:#fff;transition:.15s;
+}
+.why:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.why .icon{
+  width:64px;height:64px;border:var(--bd);border-radius:14px;display:grid;place-items:center;
+  margin-bottom:20px;background:var(--cyan);box-shadow:var(--sh-sm);
+}
+.why .icon svg{width:36px;height:36px}
+.why h3{font-size:1.1rem;margin-bottom:10px}
+.why p{font-weight:500;color:#3d3d3d}
+
+/* reviews */
+.rev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.rev{background:#fff;border:var(--bd);border-radius:16px;box-shadow:var(--sh);padding:26px;transition:.15s}
+.rev:hover{transform:rotate(-.6deg)}
+.rev .stars{color:#E8A100;font-size:1.2rem;letter-spacing:3px;margin-bottom:14px}
+.rev p{font-weight:600;margin-bottom:16px}
+.rev .who{font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.06em;color:#6b6b6b}
+
+/* cta band */
+.band{
+  background:var(--yellow);border:var(--bd);border-radius:22px;box-shadow:8px 8px 0 var(--ink);
+  padding:clamp(36px,6vw,64px);text-align:center;
+}
+.band h2{font-size:clamp(1.7rem,4.2vw,2.9rem);font-weight:900;margin-bottom:18px}
+.band p{font-weight:700;margin-bottom:28px}
+.band .info{
+  display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-weight:800;font-size:14px;
+  text-transform:uppercase;letter-spacing:.05em;
+}
+.band .info span{background:#fff;border:var(--bd);border-radius:12px;padding:10px 16px;box-shadow:var(--sh-sm)}
+
+footer{background:var(--ink);color:var(--paper);padding:48px 0;margin-top:clamp(60px,9vw,110px)}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot .big{font-family:'Unbounded';font-weight:900;font-size:2rem}
+.foot a{color:var(--paper)}
+.foot .small{font-size:13px;opacity:.75}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.rv.on{opacity:1;transform:none}
+
+@media(max-width:880px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-art{min-height:0}
+  .stage{height:340px}
+}
+@media(max-width:520px){
+  .links{display:none}
+  .sticker{font-size:11px;padding:8px 12px}
+  .st2{right:-6px}
+  .st1{left:-8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mq-track{animation:none}
+  .rv{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#">ДРАМА</a>
+    <nav class="links">
+      <a href="#menu">Меню</a>
+      <a href="#why">Почему мы</a>
+      <a href="#revs">Отзывы</a>
+      <a href="#contact">Контакты</a>
+    </nav>
+    <a class="btn sm pink" href="#contact">Зайти на кофе</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker rv">Кофейня · Санкт-Петербург · с 2019</span>
+      <h1 class="rv">Кофе без <span class="hl">понтов</span></h1>
+      <p class="sub rv">Обжариваем зерно сами, варим при 92° и подаём за четыре минуты.
+      Никаких «пена из овсяно-гречневого облака» — просто очень хороший кофе,
+      который будит и не хандрит.</p>
+      <div class="hero-cta rv">
+        <a class="btn yellow" href="#menu">Смотреть меню</a>
+        <a class="btn" href="#contact">Как добраться</a>
+      </div>
+    </div>
+    <div class="hero-art rv">
+      <div class="stage">
+        <span class="deco d1"></span>
+        <span class="deco d2"></span>
+        <svg class="cup" viewBox="0 0 220 210" aria-hidden="true">
+          <ellipse cx="110" cy="172" rx="70" ry="14" fill="#fff" stroke="#141414" stroke-width="6"/>
+          <path d="M62 78 L158 78 L150 140 Q110 162 70 140 Z" fill="#fff" stroke="#141414" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M158 88 c26 0 26 30 0 32" fill="none" stroke="#141414" stroke-width="6"/>
+          <path d="M86 58 q9 -12 0 -24" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/>
+          <path d="M112 58 q9 -12 0 -24" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="92" cy="102" r="5" fill="#141414"/>
+          <circle cx="128" cy="102" r="5" fill="#141414"/>
+          <path d="M96 120 q14 12 28 0" fill="none" stroke="#141414" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="80" cy="114" r="7" fill="#FF9EC0"/>
+          <circle cx="140" cy="114" r="7" fill="#FF9EC0"/>
+        </svg>
+        <span class="sticker st1">Обжарка · каждую неделю</span>
+        <span class="sticker st2">4.9 ★ на картах</span>
+        <span class="sticker st3">Wi-Fi + розетки</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="mq-track">
+    <span>Свежая обжарка ★ Экстракция 92° ★ Зёрна: Эфиопия · Колумбия · Бразилия ★ Круассаны из пекарни на углу ★ Первый фильтр за наш счёт ★</span>
+    <span>Свежая обжарка ★ Экстракция 92° ★ Зёрна: Эфиопия · Колумбия · Бразилия ★ Круассаны из пекарни на углу ★ Первый фильтр за наш счёт ★</span>
+  </div>
+</div>
+
+<section id="menu">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>Меню</h2>
+      <div class="note">Цены — как в 2019-м. Качество — нет.</div>
+    </div>
+    <div class="menu-grid">
+      <div class="card c-yellow rv">
+        <span class="tagchip">Хит</span>
+        <span class="price">150 ₽</span>
+        <h3>Эспрессо</h3>
+        <p>Плотный, с карамелью и орехом. Пьётся залпом, вспоминается весь день.</p>
+      </div>
+      <div class="card rv">
+        <span class="price">190 ₽</span>
+        <h3>Фильтр</h3>
+        <p>Эфиопия Иргачеффе: жасмин, персик и чёрный чай. Сегодня — он.</p>
+      </div>
+      <div class="card c-pink rv">
+        <span class="price">240 ₽</span>
+        <h3>Капучино</h3>
+        <p>Микропенка, как надо. Сахар не понадобится, обещаем.</p>
+      </div>
+      <div class="card c-cyan rv">
+        <span class="tagchip">Новинка</span>
+        <span class="price">310 ₽</span>
+        <h3>Раф «Драма»</h3>
+        <p>Наш легендарный: халва, щепотка соли и никаких драм после первого глотка.</p>
+      </div>
+      <div class="card c-lime rv">
+        <span class="price">320 ₽</span>
+        <h3>Матча-латте</h3>
+        <p>Церемония без церемоний. Церемониальная матча, вспененная вручную.</p>
+      </div>
+      <div class="card rv">
+        <span class="price">150 ₽</span>
+        <h3>Круассан</h3>
+        <p>72 часа теста, 3 минуты ожидания. Забирай тёплым — так вкуснее.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>Почему «Драма»</h2>
+      <div class="note">Три причины. Без драм, честно.</div>
+    </div>
+    <div class="why-grid">
+      <div class="why rv">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round">
+            <ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v9c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 11c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+          </svg>
+        </div>
+        <h3>Собственная обжарка</h3>
+        <p>Зерно приезжает из обжарочного цеха раз в неделю, а не лежит на складе год. Дату обжарки видно на пачке — мы ничего не прячем.</p>
+      </div>
+      <div class="why rv">
+        <div class="icon" style="background:var(--pink)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 15.5c2.8.3 4.5 2 4.5 4.5"/>
+          </svg>
+        </div>
+        <h3>Люди, а не скрипты</h3>
+        <p>Бариста со стажем от трёх лет помнят постоянных гостей по имени и по чашке. Первый раз? Спросите — подберут под вкус и настроение.</p>
+      </div>
+      <div class="why rv">
+        <div class="icon" style="background:var(--lime)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round">
+            <path d="M3 9c5.5-5 12.5-5 18 0"/><path d="M6.5 12.5c3.5-3 7.5-3 11 0"/><path d="M10 16c1.2-1 2.8-1 4 0"/><circle cx="12" cy="19" r="1.4" fill="#141414"/>
+          </svg>
+        </div>
+        <h3>Место для своих</h3>
+        <p>Розетки у каждого стола, быстрый wi-fi и плейлист без попсы. Работать, читать или болтать — на ваше усмотрение, мы не торопим.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="revs" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>Говорят люди</h2>
+      <div class="note">Отзывы с карт, без правок. Даже где описались.</div>
+    </div>
+    <div class="rev-grid">
+      <div class="rev rv">
+        <div class="stars">★★★★★</div>
+        <p>«Раф "Драма" — единственная причина, почему я встаю по будильнику в понедельник. Ну и потому что он работает у них же.»</p>
+        <div class="who">Ольга · дизайнер</div>
+      </div>
+      <div class="rev rv">
+        <div class="stars">★★★★★</div>
+        <p>«Пришёл с ноутбуком на два часа, ушёл через пять. Wi-Fi летает, фильтр бездонный, никто не косился. Идеальное рабочее место.»</p>
+        <div class="who">Дмитрий · разработчик</div>
+      </div>
+      <div class="rev rv">
+        <div class="stars">★★★★☆</div>
+        <p>«Капучино — лучший в районе, проверено на всех кофейнях в радиусе километра. Четыре звезды только за очередь по утрам.»</p>
+        <div class="who">Марина · каждый день в 8:15</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" style="padding-top:0">
+  <div class="wrap">
+    <div class="band rv">
+      <h2>Заходи. Первый фильтр — за наш счёт</h2>
+      <p>Покажите этот экран бариста. Это работает, мы проверяли.</p>
+      <div class="info">
+        <span>ул. Кирилловская, 14</span>
+        <span>Ежедневно 8:00–22:00</span>
+        <span>+7 (812) 000-00-00</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span class="big">ДРАМА</span>
+    <span class="small">© 2026 Кофейня «Драма» · Демо-сайт для портфолио</span>
+    <span class="small"><a href="index.html">← Все стили</a></span>
+  </div>
+</footer>
+
+<script>
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target);} });
+},{threshold:.1});
+document.querySelectorAll('.rv').forEach((el,i)=>{
+  el.style.transitionDelay = (i%4)*70+'ms';
+  io.observe(el);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="«Энигма» — доработанный учебный сайт о шифровальной машине: история, хроника взлома, Алан Тьюринг и работающий симулятор машины прямо на странице.">
+<title>Энигма — шифровальная машина, ставшая загадкой</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23C99B4A' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23C99B4A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=PT+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#131310;
+  --panel:#1B1B13;
+  --paper:#EFE5CC;
+  --paper2:#E6DABD;
+  --ink:#171509;
+  --brass:#C99B4A;
+  --brass-dim:#8F7038;
+  --red:#B3402E;
+  --olive:#9A9A78;
+  --line:rgba(239,229,204,.16);
+  --lamp:#E8B33C;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--paper);
+  font-family:'PT Mono',ui-monospace,monospace;
+  -webkit-font-smoothing:antialiased;line-height:1.7;overflow-x:hidden;
+}
+.wrap{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
+h1,h2,h3,.disp{font-family:'Oswald','PT Mono',sans-serif;text-transform:uppercase;letter-spacing:.04em;line-height:1.15}
+a{color:var(--brass);text-decoration:none}
+section{padding:clamp(56px,8vw,100px) 0}
+.label{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--olive)}
+
+/* ── top bar ── */
+.topbar{border-bottom:1px solid var(--line)}
+.topbar .in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 0;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--olive)}
+.topbar .in b{color:var(--brass);font-weight:400}
+
+/* ── nav ── */
+nav.main{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(19,19,16,.94);backdrop-filter:blur(8px);z-index:50}
+nav.main .in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+nav.main .brand{font-family:'Oswald';font-weight:600;font-size:1.3rem;letter-spacing:.24em;color:var(--paper);display:flex;align-items:center;gap:12px}
+nav.main .brand .gear{width:26px;height:26px;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav.main .links{display:flex;gap:clamp(12px,2.4vw,30px);flex-wrap:wrap}
+nav.main .links a{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--olive);transition:color .25s}
+nav.main .links a:hover{color:var(--brass)}
+
+/* ── hero ── */
+.hero{padding:clamp(64px,10vw,120px) 0 clamp(48px,7vw,80px);position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(3.4rem,11vw,7.5rem);font-weight:700;color:var(--paper)}
+.hero h1 span{color:var(--brass)}
+.hero .sub{font-family:'Oswald';font-weight:400;font-size:clamp(1.1rem,2.4vw,1.6rem);text-transform:uppercase;letter-spacing:.12em;color:var(--olive);margin:14px 0 30px}
+.hero p.lead{max-width:56ch;color:#CFC8B0;font-size:.98rem}
+.hero .meta{margin-top:34px;display:flex;gap:10px;flex-wrap:wrap}
+.hero .meta span{border:1px solid var(--line);padding:8px 14px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--olive)}
+.stamp{
+  display:inline-block;color:var(--red);border:3px double var(--red);
+  padding:10px 18px;font-family:'Oswald';font-weight:600;font-size:1.05rem;
+  text-transform:uppercase;letter-spacing:.24em;transform:rotate(-7deg);
+  opacity:.9;border-radius:4px;
+}
+.hero-side{position:relative;display:grid;place-items:center}
+.rotor-art{width:100%;max-width:360px}
+.punch{position:absolute;right:-6px;top:8px;display:grid;gap:7px}
+.punch i{width:14px;height:14px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+
+/* ── definition ── */
+.two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,5vw,72px)}
+.def p{color:#CFC8B0;font-size:.98rem;margin-bottom:18px}
+.def p b{color:var(--paper);font-weight:400}
+.def .term{color:var(--brass)}
+
+/* how it works cards */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:clamp(36px,5vw,56px)}
+.howc{border:1px solid var(--line);background:var(--panel);padding:26px 22px;position:relative}
+.howc .n{position:absolute;top:-13px;left:20px;background:var(--brass);color:var(--ink);font-family:'Oswald';font-weight:600;font-size:.85rem;letter-spacing:.18em;padding:4px 12px;text-transform:uppercase}
+.howc svg{width:64px;height:64px;display:block;margin:6px 0 16px}
+.howc h3{font-size:1.02rem;margin-bottom:10px;color:var(--paper)}
+.howc p{font-size:.88rem;color:var(--olive)}
+
+/* ── simulator ── */
+#sim .machine{
+  margin-top:clamp(32px,5vw,52px);
+  border:1px solid var(--brass-dim);background:var(--panel);
+  box-shadow:0 0 0 6px rgba(201,155,74,.06),0 30px 80px rgba(0,0,0,.5);
+  padding:clamp(20px,3.4vw,40px);
+}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px dashed var(--brass-dim);padding-bottom:18px;margin-bottom:22px}
+.mhead h3{font-size:1.1rem;color:var(--brass);letter-spacing:.2em}
+.mhead .tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--olive)}
+.rotors{display:flex;gap:clamp(12px,3vw,28px);flex-wrap:wrap;margin-bottom:22px}
+.rotor{display:flex;flex-direction:column;gap:8px}
+.rotor .name{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--olive)}
+.rotor .slot{display:flex;align-items:center;gap:6px}
+.rotor .win{
+  width:58px;height:58px;display:grid;place-items:center;
+  font-family:'Oswald';font-weight:600;font-size:1.7rem;color:var(--ink);
+  background:var(--paper);border:1px solid var(--brass-dim);
+  box-shadow:inset 0 0 12px rgba(0,0,0,.35);
+}
+.rotor select{
+  background:var(--bg);color:var(--paper);border:1px solid var(--line);
+  font-family:'PT Mono';font-size:.85rem;padding:6px 8px;letter-spacing:.1em;
+}
+.stepbtn{
+  width:30px;height:30px;background:none;border:1px solid var(--line);color:var(--brass);
+  font-family:'PT Mono';font-size:1rem;cursor:pointer;transition:.2s;
+}
+.stepbtn:hover{background:rgba(201,155,74,.14);border-color:var(--brass-dim)}
+.lampboard{
+  display:flex;flex-direction:column;gap:8px;margin-bottom:22px;
+}
+.lrow{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap}
+.lamp{
+  width:clamp(28px,7.6vw,44px);height:clamp(28px,7.6vw,44px);
+  display:grid;place-items:center;border-radius:50%;
+  border:1px solid var(--line);color:var(--olive);
+  font-family:'Oswald';font-size:clamp(.8rem,2vw,1rem);
+  background:rgba(0,0,0,.25);transition:background .12s,color .12s,box-shadow .12s;
+}
+.lamp.lit{background:var(--lamp);color:var(--ink);box-shadow:0 0 18px rgba(232,179,60,.8);border-color:var(--lamp)}
+.keyboard{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.key{
+  width:clamp(28px,7.6vw,44px);height:clamp(30px,8vw,46px);
+  display:grid;place-items:center;border:1px solid var(--brass-dim);
+  background:#201E12;color:var(--paper);font-family:'Oswald';
+  font-size:clamp(.8rem,2vw,1rem);cursor:pointer;transition:.1s;
+}
+.key:hover{background:rgba(201,155,74,.2)}
+.key:active,.key.hit{transform:translateY(2px);background:rgba(201,155,74,.3)}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field label{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--olive);margin-bottom:8px}
+.field textarea{
+  width:100%;min-height:110px;resize:vertical;
+  background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--paper);
+  font-family:'PT Mono';font-size:.95rem;padding:12px;letter-spacing:.08em;
+}
+.field textarea:focus{outline:none;border-color:var(--brass-dim)}
+.tape{
+  background:var(--paper);color:var(--ink);border:1px solid var(--brass-dim);
+  min-height:110px;padding:14px 16px;font-size:.95rem;letter-spacing:.12em;
+  word-break:break-all;white-space:pre-wrap;box-shadow:inset 0 0 18px rgba(0,0,0,.18);
+  position:relative;
+}
+.tape::before{content:"ШИФРОТЕЛЕГРАММА";position:absolute;top:4px;right:8px;font-size:9px;letter-spacing:.3em;color:var(--red);opacity:.75}
+.sim-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{
+  display:inline-block;font-family:'Oswald';font-weight:500;font-size:.9rem;
+  letter-spacing:.16em;text-transform:uppercase;cursor:pointer;
+  padding:12px 22px;border:1px solid var(--brass-dim);background:none;color:var(--brass);transition:.2s;
+}
+.btn:hover{background:rgba(201,155,74,.14)}
+.btn.primary{background:var(--brass);color:var(--ink);border-color:var(--brass)}
+.btn.primary:hover{background:#D9AC5C}
+.btn:disabled{opacity:.45;cursor:wait}
+.sim-note{margin-top:16px;font-size:.82rem;color:var(--olive)}
+.sim-note b{color:var(--brass);font-weight:400}
+
+/* ── timeline ── */
+.tl{margin-top:clamp(36px,5vw,56px);border-left:1px solid var(--line);padding-left:clamp(20px,4vw,44px);display:flex;flex-direction:column;gap:clamp(24px,3vw,36px)}
+.tl-item{position:relative}
+.tl-item::before{content:"";position:absolute;left:calc(-1 * clamp(20px,4vw,44px) - 7px);top:8px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:2px solid var(--brass)}
+.tl-item .yr{font-family:'Oswald';font-weight:600;font-size:1.5rem;color:var(--brass);letter-spacing:.08em}
+.tl-item p{color:#CFC8B0;font-size:.95rem;max-width:70ch;margin-top:6px}
+.tl-item p em{color:var(--olive);font-style:normal;font-size:.85rem}
+
+/* ── turing dossier ── */
+#turing{background:var(--paper);color:var(--ink)}
+#turing .label{color:#7A6F52}
+.dossier{
+  margin-top:clamp(32px,5vw,52px);border:2px solid var(--ink);background:var(--paper2);
+  box-shadow:8px 8px 0 rgba(23,21,9,.85);
+  padding:clamp(24px,4vw,44px);position:relative;
+}
+.dossier .stamp{position:absolute;top:clamp(14px,3vw,26px);right:clamp(14px,3vw,26px);transform:rotate(6deg);font-size:.85rem;padding:8px 14px}
+.d-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(20px,4vw,44px)}
+.d-photo{
+  border:1px solid var(--ink);aspect-ratio:3/3.6;display:grid;place-items:center;
+  background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(23,21,9,.05) 12px 14px);
+  position:relative;overflow:hidden;
+}
+.d-photo svg{width:70%;height:auto;opacity:.85}
+.d-photo .cap{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.28em;color:#7A6F52}
+.d-body h3{font-size:clamp(1.6rem,3.4vw,2.4rem);margin-bottom:4px}
+.d-body .role{color:#7A6F52;font-size:.9rem;margin-bottom:20px}
+.d-facts{list-style:none;display:flex;flex-direction:column;gap:12px}
+.d-facts li{display:grid;grid-template-columns:150px 1fr;gap:12px;border-bottom:1px dashed rgba(23,21,9,.35);padding-bottom:12px;font-size:.9rem}
+.d-facts li span:first-child{color:#7A6F52;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;padding-top:2px}
+#turing .after{margin-top:28px;color:#57503B;font-size:.95rem;max-width:78ch}
+
+/* ── legacy ── */
+.legacy-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);margin-top:clamp(32px,5vw,52px)}
+.legacy-grid p{color:#CFC8B0;font-size:.97rem;margin-bottom:18px}
+.chain{border:1px solid var(--line);background:var(--panel);padding:clamp(22px,3vw,34px)}
+.chain h3{color:var(--brass);font-size:1.05rem;margin-bottom:18px;letter-spacing:.14em}
+.chain .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chain .node{border:1px solid var(--brass-dim);padding:8px 14px;font-size:.85rem;color:var(--paper);white-space:nowrap}
+.chain .arr{color:var(--brass)}
+.chain .row + .row{margin-top:14px}
+.chain p{margin-top:16px;font-size:.82rem;color:var(--olive)}
+
+footer{border-top:1px solid var(--line);padding:34px 0 46px}
+footer .in{display:flex;justify-content:space-between;gap:12px 30px;flex-wrap:wrap;font-size:.82rem;color:var(--olive)}
+footer a{color:var(--olive);border-bottom:1px solid var(--line)}
+footer a:hover{color:var(--brass);border-color:var(--brass)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.6,.2,1)}
+.rv.on{opacity:1;transform:none}
+
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-side{display:none}
+  .two-col,.sim-grid,.legacy-grid{grid-template-columns:1fr}
+  .d-grid{grid-template-columns:1fr}
+  .d-photo{max-width:320px}
+  .how{grid-template-columns:1fr}
+  .d-facts li{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}
+  nav.main .brand .gear{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap in">
+    <span>Дело № 1912-Э ·<b> шифровальная машина «Энигма»</b></span>
+    <span>гриф: <b>рассекречено</b></span>
+  </div>
+</div>
+
+<nav class="main">
+  <div class="wrap in">
+    <a class="brand" href="#">
+      <svg class="gear" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <circle cx="13" cy="13" r="11" stroke="#C99B4A" stroke-width="2"/>
+        <circle cx="13" cy="13" r="4" fill="#C99B4A"/>
+        <path d="M13 1v4M13 21v4M1 13h4M21 13h4" stroke="#C99B4A" stroke-width="2"/>
+      </svg>
+      ЭНИГМА
+    </a>
+    <div class="links">
+      <a href="#machine">Машина</a>
+      <a href="#sim">Симулятор</a>
+      <a href="#history">Хроника</a>
+      <a href="#turing">Тьюринг</a>
+      <a href="#legacy">Наследие</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="label rv">Учебный проект · история криптографии</span>
+      <h1 class="rv">ЭНИГ<span>МА</span></h1>
+      <div class="sub rv">Шифровальная машина, ставшая загадкой</div>
+      <p class="lead rv">«Эни́гма» (от нем. Enigma — «загадка») — переносная шифровальная машина для шифрования и
+      дешифрования секретных сообщений. Созданная в Германии начала 1920-х годов, она стала одним из самых
+      знаковых примеров инженерной мысли XX века: вращающиеся роторы и электрические соединения давали
+      многоуровневую защиту и миллиарды возможных комбинаций.</p>
+      <div class="meta rv">
+        <span>Германия · 1920-е</span>
+        <span>Роторная криптография</span>
+        <span>Вторая мировая война</span>
+        <span>Миллиарды комбинаций</span>
+      </div>
+    </div>
+    <div class="hero-side rv">
+      <div class="punch" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <svg class="rotor-art" viewBox="0 0 360 360" role="img" aria-label="Схема ротора Энигмы">
+        <circle cx="180" cy="180" r="150" fill="none" stroke="#8F7038" stroke-width="2"/>
+        <circle cx="180" cy="180" r="118" fill="none" stroke="#C99B4A" stroke-width="2" stroke-dasharray="6 5"/>
+        <g stroke="#8F7038" stroke-width="2">
+          <path d="M180 12v34M180 314v34M12 180h34M314 180h34"/>
+          <path d="M53 53l24 24M283 283l24 24M307 53l-24 24M77 283l-24 24"/>
+        </g>
+        <circle cx="180" cy="180" r="86" fill="#1B1B13" stroke="#C99B4A" stroke-width="2"/>
+        <g fill="#EFE5CC" font-family="Oswald, sans-serif" font-size="15" text-anchor="middle">
+          <text x="180" y="70">A</text><text x="245" y="95">B</text><text x="278" y="155">C</text>
+          <text x="268" y="225">D</text><text x="215" y="272">E</text><text x="145" y="272">F</text>
+          <text x="92" y="225">G</text><text x="82" y="155">H</text><text x="115" y="95">K</text>
+        </g>
+        <circle cx="180" cy="180" r="26" fill="#C99B4A"/>
+        <circle cx="180" cy="180" r="10" fill="#131310"/>
+        <path d="M180 60v24M180 276v24M60 180h24M276 180h24" stroke="#EFE5CC" stroke-width="2"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="machine" style="padding-top:0">
+  <div class="wrap">
+    <div class="two-col">
+      <div class="def rv">
+        <span class="label">Что это было</span>
+        <h2 class="rv" style="font-size:clamp(1.8rem,4vw,2.8rem);margin:16px 0 24px">Загадка с ротором<br>внутри</h2>
+        <p>Энигма выглядела как пишущая машинка в деревянном ящике, но работала как электрическая цепь:
+        каждое нажатие клавиши пропускало ток через <b>три ротора</b> с перестановками проводов,
+        затем через <b>рефлектор</b> — и обратно, зажигая лампу с буквой шифра. Один и тот же текст
+        при разных настройках давал совершенно разные шифрограммы.</p>
+        <p>Главная хитрость — <b>ежедневная смена настроек</b>: порядок роторов, их стартовые позиции
+        и соединения коммутационной панели менялись по секретным кодовым книгам. Без ключа перебор
+        комбинаций вручную был бессмыслен — отсюда и репутация «невзламываемой» машины.</p>
+      </div>
+      <div class="def rv">
+        <span class="label">Почему она казалась неуязвимой</span>
+        <p style="margin-top:16px">Каждое нажатие клавши сдвигало роторы — <b>шифр менялся от буквы к букве</b>.
+        Одна и та же буква в слове каждый раз шифровалась по-новому, что ломало привычные методы
+        частотного анализа.</p>
+        <p>А рефлектор делал машину <b>самообратимой</b>: шифрование и расшифрование выполнялись одним и тем же
+        действием, при одинаковых настройках. Удобно для армии — и, как выяснилось позже, уязвимость для криптографов.</p>
+      </div>
+    </div>
+
+    <div class="how">
+      <div class="howc rv">
+        <span class="n">Шаг 1</span>
+        <svg viewBox="0 0 64 64" fill="none" stroke="#C99B4A" stroke-width="2">
+          <circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="8" fill="#C99B4A"/>
+          <path d="M32 8v8M32 48v8M8 32h8M48 32h8M15 15l6 6M43 43l6 6M49 15l-6 6M21 43l-6 6"/>
+        </svg>
+        <h3>Три ротора</h3>
+        <p>Вращающиеся диски с 26 контактами каждый. Порядок и стартовые позиции выбирались из кодовой книги — уже это давало тысячи вариантов.</p>
+      </div>
+      <div class="howc rv">
+        <span class="n">Шаг 2</span>
+        <svg viewBox="0 0 64 64" fill="none" stroke="#C99B4A" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="32" r="6" fill="#C99B4A"/><circle cx="52" cy="32" r="6" fill="#C99B4A"/>
+          <path d="M16 28C28 8 40 56 48 34" stroke-dasharray="4 4"/>
+        </svg>
+        <h3>Рефлектор</h3>
+        <p>Зеркально возвращал сигнал назад через роторы по другому пути. Именно он делал шифр самообратимым — и оставлял след, за который зацепились криптоаналитики.</p>
+      </div>
+      <div class="howc rv">
+        <span class="n">Шаг 3</span>
+        <svg viewBox="0 0 64 64" fill="none" stroke="#C99B4A" stroke-width="2">
+          <rect x="10" y="14" width="44" height="36" rx="3"/><path d="M18 26h8M18 34h12M18 42h6" stroke-linecap="round"/>
+          <path d="M46 22l-6 8h8l-6 8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Смена ключа</h3>
+        <p>Настройки менялись ежедневно, а в сообщениях — каждые несколько часов. Миллиарды комбинаций должны были сделать перебор невозможным.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sim">
+  <div class="wrap">
+    <span class="label rv">Приложение · теперь прямо на странице</span>
+    <h2 class="rv" style="font-size:clamp(1.8rem,4.2vw,2.9rem);margin:16px 0 10px">Проверьте машину лично</h2>
+    <p class="rv" style="color:var(--olive);max-width:72ch">Раньше для этого предлагалось скачать приложение с облачного диска —
+    теперь симулятор работает прямо здесь, без установок. Проводки роторов I–IV и рефлектора B — исторические, как у настоящей Энигмы.</p>
+
+    <div class="machine rv">
+      <div class="mhead">
+        <h3>Enigma I · M3</h3>
+        <span class="tag">рефлектор B · коммутационная панель отключена</span>
+      </div>
+
+      <div class="rotors">
+        <div class="rotor">
+          <span class="name">Левый ротор</span>
+          <div class="slot">
+            <select id="rot0" aria-label="Ротор слева"></select>
+            <button class="stepbtn" data-dir="-1" data-r="0" aria-label="Позиция минус">−</button>
+            <div class="win" id="win0">A</div>
+            <button class="stepbtn" data-dir="1" data-r="0" aria-label="Позиция плюс">+</button>
+          </div>
+        </div>
+        <div class="rotor">
+          <span class="name">Средний ротор</span>
+          <div class="slot">
+            <select id="rot1" aria-label="Ротор в середине"></select>
+            <button class="stepbtn" data-dir="-1" data-r="1" aria-label="Позиция минус">−</button>
+            <div class="win" id="win1">A</div>
+            <button class="stepbtn" data-dir="1" data-r="1" aria-label="Позиция плюс">+</button>
+          </div>
+        </div>
+        <div class="rotor">
+          <span class="name">Правый ротор</span>
+          <div class="slot">
+            <select id="rot2" aria-label="Ротор справа"></select>
+            <button class="stepbtn" data-dir="-1" data-r="2" aria-label="Позиция минус">−</button>
+            <div class="win" id="win2">A</div>
+            <button class="stepbtn" data-dir="1" data-r="2" aria-label="Позиция плюс">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lampboard" id="lampboard" aria-hidden="true"></div>
+      <div class="keyboard" id="keyboard"></div>
+
+      <div class="sim-grid">
+        <div class="field">
+          <label for="input">Открытый или шифрованный текст (A–Z)</label>
+          <textarea id="input" spellcheck="false" placeholder="Например: ANGRIFF UM FUENF UHR"></textarea>
+        </div>
+        <div class="field">
+          <label for="output">Результат на ленте</label>
+          <div class="tape" id="output">&nbsp;</div>
+        </div>
+      </div>
+
+      <div class="sim-btns">
+        <button class="btn primary" id="run">Зашифровать</button>
+        <button class="btn" id="example">Пример</button>
+        <button class="btn" id="random">Случайный ключ</button>
+        <button class="btn" id="reset">Сброс AAA</button>
+        <button class="btn" id="clear">Очистить</button>
+      </div>
+
+      <p class="sim-note">Машина самообратима: чтобы <b>расшифровать</b> телеграмму, верните роторы в исходные позиции,
+      вставьте шифротекст и нажмите «Зашифровать» — на ленте вернётся открытый текст. Пробелы и знаки передаются без изменений,
+      как деловые люди любят. Клавиши машины можно нажимать и мышью — по одной букве, как настоящие связисты.</p>
+    </div>
+  </div>
+</section>
+
+<section id="history">
+  <div class="wrap">
+    <span class="label rv">Хроника</span>
+    <h2 class="rv" style="font-size:clamp(1.8rem,4.2vw,2.9rem);margin:16px 0 0">Как загадку разгадали</h2>
+    <div class="tl">
+      <div class="tl-item rv">
+        <div class="yr">1918</div>
+        <p>Инженер Артур Шербиус патентует роторную шифровальную машину — будущую Энигму. Изначально её продают коммерческим банкам и компаниям, которым нужна тайна переписки. <em>Коммерческая версия впервые показана публике в 1923 году.</em></p>
+      </div>
+      <div class="tl-item rv">
+        <div class="yr">1926</div>
+        <p>Германские вооружённые силы начинают принимать Энигму на вооружение: сначала флот, затем армия и авиация. Машина дорабатывается — и становится военным стандартом связи.</p>
+      </div>
+      <div class="tl-item rv">
+        <div class="yr">1932</div>
+        <p>Польские криптологи <b>Мариан Реевский, Ежи Ружицкий и Генрик Зыгальский</b> первыми в мире вскрывают военную Энигму — математикой и восстановлением проводок роторов, без единого украденного экземпляра машины.</p>
+      </div>
+      <div class="tl-item rv">
+        <div class="yr">1939</div>
+        <p>За месяц до начала войны Польша передаёт свои наработки Великобритании и Франции. Под Блетчли-Парком разворачивается крупнейшая криптографическая операция союзников.</p>
+      </div>
+      <div class="tl-item rv">
+        <div class="yr">1940</div>
+        <p>Заработала «Бомба» (Bombe) — электромеханическая машина, теоретическую основу которой заложил Алан Тьюринг. Она перебирала настройки Энигмы быстрее любых рук и брала дневные ключи даже после их усложнения.</p>
+      </div>
+      <div class="tl-item rv">
+        <div class="yr">1945</div>
+        <p>К концу войны взлом Энигмы даёт союзникам устойчивое преимущество в атлантических конвоях и высадке в Нормандии. По оценкам историков, это сократило войну примерно на два года — оценка ориентировочная, но её называют чаще всего.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="turing">
+  <div class="wrap">
+    <span class="label rv">Личное дело</span>
+    <h2 class="rv" style="font-size:clamp(1.8rem,4.2vw,2.9rem);margin:16px 0 0;color:var(--ink)">Человек, который прочитал загадку</h2>
+    <div class="dossier rv">
+      <span class="stamp">Дело № 1912-Т</span>
+      <div class="d-grid">
+        <div class="d-photo">
+          <svg viewBox="0 0 120 150" role="img" aria-label="Силуэт учёного за работой">
+            <g fill="#171509">
+              <circle cx="60" cy="38" r="17"/>
+              <path d="M32 132c0-24 10-38 28-38s28 14 28 38z"/>
+              <rect x="88" y="88" width="24" height="30" rx="2" fill="none" stroke="#171509" stroke-width="3"/>
+              <path d="M92 96h16M92 104h16M92 112h10" stroke="#171509" stroke-width="2"/>
+              <path d="M70 78l22 14" stroke="#171509" stroke-width="3"/>
+            </g>
+          </svg>
+          <span class="cap">ФОТОГРАФИЯ ИЗЪЯТА</span>
+        </div>
+        <div class="d-body">
+          <h3>Алан Матисон Тьюринг</h3>
+          <div class="role">Alan Mathison Turing · математик, логик, криптограф</div>
+          <ul class="d-facts">
+            <li><span>Родился</span><span>23 июня 1912, Вестминстер, Лондон</span></li>
+            <li><span>В Блетчли-Парке</span><span>Возглавлял «Хижину 8» — подразделение взлома военно-морской Энигмы</span></li>
+            <li><span>Bombe</span><span>Заложил теоретическую основу электромеханической машины поиска ключей</span></li>
+            <li><span>Награды</span><span>Офицер ордена Британской империи (OBE)</span></li>
+            <li><span>Наука</span><span>Член Лондонского королевского общества с 1951 года</span></li>
+            <li><span>Наследие</span><span>Машина Тьюринга — теоретический фундамент всех современных компьютеров</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="after">Работа Тьюринга и его коллег была строжайшей государственной тайной десятилетиями:
+      о вкладе «Хижины 8» мир узнал только в 1970-е годы. К тому моменту уже было понятно, что взлом Энигмы
+      не просто помог выиграть войну — он положил начало современной криптографии и компьютерной науки.</p>
+    </div>
+  </div>
+</section>
+
+<section id="legacy">
+  <div class="wrap">
+    <span class="label rv">Наследие</span>
+    <h2 class="rv" style="font-size:clamp(1.8rem,4.2vw,2.9rem);margin:16px 0 0">От загадки — к компьютеру</h2>
+    <div class="legacy-grid">
+      <div class="rv">
+        <p>Парадокс Энигмы в том, что машина, созданная, чтобы хранить секреты, раскрыла миру гораздо большее:
+        необходимость <b>машинного интеллекта</b>. Перебор миллиардов комбинаций оказался возможен только
+        при передаче его электромеханике — так криптография подтолкнула рождение вычислительной техники.</p>
+        <p>Идеи, проверенные в Блетчли-Парке, продолжились в первых электронных компьютерах, а принципы
+        ключевой криптографии — в алгоритмах, на которых сегодня работают банкоматы, мессенджеры и браузеры.
+        Каждый раз, когда браузер показывает «замок» защищённого соединения, он делает то, ради чего
+        когда-то строили Энигму и Бомбу: превращает сообщение в загадку для всех, кроме адресата.</p>
+        <p>Энигма осталась одним из самых знаковых примеров инженерной мысли XX века — и напоминанием:
+        стойкость шифра определяется не сложностью механизма, а всей системой его использования.</p>
+      </div>
+      <div class="chain rv">
+        <h3>Технологическая цепочка</h3>
+        <div class="row">
+          <span class="node">Энигма · 1920-е</span><span class="arr">→</span>
+          <span class="node">Bombe · 1940</span><span class="arr">→</span>
+          <span class="node">Colossus · 1944</span>
+        </div>
+        <div class="row">
+          <span class="node">Первые ЭВМ</span><span class="arr">→</span>
+          <span class="node">Машина Тьюринга</span><span class="arr">→</span>
+          <span class="node">Современная криптография</span>
+        </div>
+        <p>Линия развития: от роторной загадки — к электронным вычислениям и криптографии с открытым ключом, которой человечество пользуется сегодня.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap in">
+    <span>Доработанная версия учебного сайта «Энигма» · демо для портфолио</span>
+    <span>Материалы: <a href="https://ru.wikipedia.org/wiki/Энигма" target="_blank" rel="noopener">Википедия — Энигма</a> · <a href="https://ru.wikipedia.org/wiki/Тьюринг,_Алан_Матисон" target="_blank" rel="noopener">Алан Тьюринг</a> · <a href="https://ru.wikipedia.org/wiki/Bombe" target="_blank" rel="noopener">Bombe</a></span>
+    <span><a href="index.html">← Все стили</a></span>
+  </div>
+</footer>
+
+<script>
+/* ══════════ Энигма: историческая модель ══════════ */
+const ROTORS = {
+  I:   {w:'EKMFLGDQVZNTOWYHXUSPAIBRCJ', notch:'Q'},
+  II:  {w:'AJDKSIRUXBLHWTMCQGZNPYFVOE', notch:'E'},
+  III: {w:'BDFHJLCPRTXVZNYEIWGAKMUSQO', notch:'V'},
+  IV:  {w:'ESVDFGHZJXLQCBTWAKIUPMRNYO', notch:'J'}
+};
+const REFLECTOR = 'YRUHQSLDPXNGOKMIEBFZCWVJAT';
+const A = 65, Z = 90;
+const idx = c => c.charCodeAt(0) - A;
+const chr = i => String.fromCharCode(i + A);
+
+let order = ['I','II','III'];      // слева направо
+let pos   = [0,0,0];               // позиции роторов 0..25
+let busy  = false;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* один шаг механизма (двойной сдвиг среднего ротора учтён) */
+function step(){
+  const mNotch = idx(ROTORS[order[1]].notch);
+  const rNotch = idx(ROTORS[order[2]].notch);
+  if (pos[1] === mNotch){ pos[1] = (pos[1]+1)%26; pos[0] = (pos[0]+1)%26; }
+  else if (pos[2] === rNotch){ pos[1] = (pos[1]+1)%26; }
+  pos[2] = (pos[2]+1)%26;
+}
+
+/* путь сигнала: роторы → рефлектор → обратно */
+function encChar(c){
+  let s = idx(c);
+  for (let i = 2; i >= 0; i--){
+    const p = pos[i], w = ROTORS[order[i]].w;
+    s = (w[(s + p) % 26].charCodeAt(0) - A - p + 26) % 26;
+  }
+  s = REFLECTOR.charCodeAt(s) - A;
+  for (let i = 0; i < 3; i++){
+    const p = pos[i], w = ROTORS[order[i]].w;
+    s = (w.indexOf(chr((s + p) % 26)) - p + 26) % 26;
+  }
+  return chr(s);
+}
+
+function encode(text){
+  let out = '';
+  for (const c of text.toUpperCase()){
+    if (c >= 'A' && c <= 'Z'){ step(); out += encChar(c); }
+    else out += c;
+  }
+  return out;
+}
+
+/* ══════════ интерфейс машины ══════════ */
+const KB_ROWS = ['QWERTZUIO','ASDFGHJK','PYXCVBNML'];
+const lampboard = document.getElementById('lampboard');
+const keyboard  = document.getElementById('keyboard');
+const lamps = {}, keys = {};
+
+KB_ROWS.forEach(r => {
+  const lr = document.createElement('div'); lr.className = 'lrow';
+  const kr = document.createElement('div'); kr.className = 'lrow';
+  [...r].forEach(ch => {
+    const l = document.createElement('div'); l.className = 'lamp'; l.textContent = ch;
+    lr.appendChild(l); lamps[ch] = l;
+    const k = document.createElement('button'); k.className = 'key'; k.textContent = ch;
+    k.addEventListener('click', () => typeChar(ch));
+    kr.appendChild(k); keys[ch] = k;
+  });
+  lampboard.appendChild(lr); keyboard.appendChild(kr);
+});
+
+const wins = [0,1,2].map(i => document.getElementById('win' + i));
+const rotSelects = [0,1,2].map(i => document.getElementById('rot' + i));
+[0,1,2].forEach(i => {
+  for (const name of Object.keys(ROTORS)){
+    const o = document.createElement('option'); o.value = name; o.textContent = name;
+    rotSelects[i].appendChild(o);
+  }
+  rotSelects[i].addEventListener('change', () => {
+    if (busy){ syncUI(); return; }
+    order[i] = rotSelects[i].value; syncUI();
+  });
+});
+document.querySelectorAll('.stepbtn').forEach(b => b.addEventListener('click', () => {
+  if (busy) return;
+  const r = +b.dataset.r;
+  pos[r] = (pos[r] + (+b.dataset.dir) + 26) % 26;
+  syncUI();
+}));
+
+function syncUI(){
+  wins.forEach((w,i) => w.textContent = chr(pos[i]));
+  rotSelects.forEach((s,i) => s.value = order[i]);
+}
+syncUI();
+
+function flashLamp(ch){
+  const l = lamps[ch]; if (!l) return;
+  l.classList.add('lit');
+  setTimeout(() => l.classList.remove('lit'), 220);
+}
+
+function typeChar(ch){
+  if (busy) return;
+  step();
+  const out = encChar(ch);
+  const tape = document.getElementById('output');
+  tape.textContent = (tape.textContent.trim() === '' ? '' : tape.textContent) + out;
+  syncUI(); flashLamp(out); keys[ch].classList.add('hit');
+  setTimeout(() => keys[ch].classList.remove('hit'), 160);
+}
+
+/* последовательная «прокатка» текста по машине */
+function run(){
+  if (busy) return;
+  const src = document.getElementById('input').value.toUpperCase();
+  if (!src.trim()) return;
+  busy = true; setBtns(true);
+  const tape = document.getElementById('output');
+  tape.textContent = '';
+  const chars = [...src];
+  let i = 0;
+  if (reduced){                       // без анимации — мгновенно
+    tape.textContent = encode(src);
+    busy = false; setBtns(false); syncUI();
+    return;
+  }
+  const timer = setInterval(() => {
+    const c = chars[i++];
+    if (c === undefined){
+      clearInterval(timer); busy = false; setBtns(false); return;
+    }
+    if (c >= 'A' && c <= 'Z'){
+      step();
+      const out = encChar(c);
+      tape.textContent += out;
+      syncUI(); flashLamp(out);
+    } else {
+      tape.textContent += c;         // пробелы и знаки — как есть
+    }
+  }, 110);
+}
+
+function setBtns(on){ document.querySelectorAll('.sim-btns .btn').forEach(b => b.disabled = on); }
+
+document.getElementById('run').addEventListener('click', run);
+document.getElementById('example').addEventListener('click', () => {
+  document.getElementById('input').value = 'ANGRIFF UM FUENF UHR NORDWEST';
+});
+document.getElementById('random').addEventListener('click', () => {
+  if (busy) return;
+  const names = Object.keys(ROTORS).sort(() => Math.random() - .5);
+  order = names.slice(0,3);
+  pos = [0,1,2].map(() => Math.floor(Math.random()*26));
+  syncUI();
+});
+document.getElementById('reset').addEventListener('click', () => {
+  if (busy) return;
+  order = ['I','II','III']; pos = [0,0,0]; syncUI();
+});
+document.getElementById('clear').addEventListener('click', () => {
+  if (busy) return;
+  document.getElementById('input').value = '';
+  document.getElementById('output').textContent = '\u00A0';
+});
+
+/* reveal on scroll */
+const io = new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target);} });
+},{threshold:.1});
+document.querySelectorAll('.rv').forEach((el,i)=>{
+  el.style.transitionDelay = (i%4)*70+'ms';
+  io.observe(el);
+});
+</script>
+</body>
+</html>
